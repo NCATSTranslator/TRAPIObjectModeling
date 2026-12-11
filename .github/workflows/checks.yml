@@ -2,8 +2,7 @@
 name: Code Checks
 on:
   pull_request:
-  push:
-    branches: [main]
+  workflow_call:
 jobs:
   lint-format:
     name: Linting and Formatting

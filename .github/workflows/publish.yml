@@ -6,7 +6,12 @@ on:
     branches: [main]
 
 jobs:
+  checks:
+    uses: ./.github/workflows/checks.yml
+    secrets: inherit
+
   detect:
+    needs: checks
     runs-on: ubuntu-latest
     outputs:
       is-new: ${{ steps.detect-state.outputs.is-new }}
