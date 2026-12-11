@@ -15,6 +15,7 @@ from translator_tom import (
     Result,
     RetrievalSource,
 )
+from translator_tom.v2_0._version import SCHEMA_VERSION
 from translator_tom.v2_0.diff import Delta, diff
 
 
@@ -327,8 +328,8 @@ def test_score_change_structural_only():
 
 
 def test_arbitrary_edge_keys_matched_after_normalize():
-    left = Response(message=_message("svcA:e1"))
-    right = Response(message=_message("svcB:99"))
+    left = Response(message=_message("svcA:e1"), schema_version=SCHEMA_VERSION)
+    right = Response(message=_message("svcB:99"), schema_version=SCHEMA_VERSION)
 
     # Without normalize the arbitrary KG edge keys look entirely different.
     assert diff(left, right) != []
@@ -361,8 +362,8 @@ def test_dropped_result_has_locator():
 
 
 def test_normalize_does_not_mutate_inputs():
-    left = Response(message=_message("svcA:e1"))
-    right = Response(message=_message("svcB:99"))
+    left = Response(message=_message("svcA:e1"), schema_version=SCHEMA_VERSION)
+    right = Response(message=_message("svcB:99"), schema_version=SCHEMA_VERSION)
     diff(left, right, normalize=True)
     assert set(left.message.knowledge_graph.edges) == {"svcA:e1"}
     assert set(right.message.knowledge_graph.edges) == {"svcB:99"}

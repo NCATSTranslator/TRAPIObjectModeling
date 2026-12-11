@@ -10,7 +10,7 @@ from translator_tom.v2_0._version import SCHEMA_VERSION
 
 class TestResponseBasics:
     def test_required_field(self):
-        r = Response(message=Message())
+        r = Response(message=Message(), schema_version=SCHEMA_VERSION)
         assert isinstance(r.message, Message)
         assert r.status is None
         assert r.description is None
@@ -18,7 +18,7 @@ class TestResponseBasics:
         assert r.logs is None
         assert r.logs_list == []
         assert r.workflow is None
-        assert r.schema_version is None
+        assert r.schema_version == SCHEMA_VERSION
         assert r.biolink_version is None
 
     def test_message_required(self):
@@ -26,25 +26,27 @@ class TestResponseBasics:
             Response()  # type: ignore[call-arg]
 
     def test_logs_defaults_to_none(self):
-        r = Response(message=Message())
+        r = Response(message=Message(), schema_version=SCHEMA_VERSION)
         assert r.logs is None
         assert r.logs_list == []
 
     def test_logs_min_length_when_present(self):
         # logs is optional but an empty list is invalid (omit instead).
         with pytest.raises(ValidationError):
-            Response(message=Message(), logs=[])
+            Response(message=Message(), schema_version=SCHEMA_VERSION, logs=[])
 
 
 class TestResponseAddLog:
     def test_initializes_logs_when_absent(self):
-        r = Response(message=Message())
+        r = Response(message=Message(), schema_version=SCHEMA_VERSION)
         r.add_log(LogEntry.new("hello", level="INFO"))
         assert r.logs is not None
         assert len(r.logs) == 1
 
     def test_appends_to_existing_logs(self):
-        r = Response(message=Message(), logs=[LogEntry.new("first")])
+        r = Response(
+            message=Message(), schema_version=SCHEMA_VERSION, logs=[LogEntry.new("first")]
+        )
         r.add_log(LogEntry.new("second"))
         assert r.logs is not None
         assert len(r.logs) == 2
@@ -52,11 +54,11 @@ class TestResponseAddLog:
 
 class TestResponseWorkflowList:
     def test_empty_when_none(self):
-        assert Response(message=Message()).workflow_list == []
+        assert Response(message=Message(), schema_version=SCHEMA_VERSION).workflow_list == []
 
     def test_returns_list_when_set(self):
         op = workflow.OperationAnnotate(id="annotate")
-        r = Response(message=Message(), workflow=[op])
+        r = Response(message=Message(), schema_version=SCHEMA_VERSION, workflow=[op])
         assert r.workflow_list == [op]
 
 

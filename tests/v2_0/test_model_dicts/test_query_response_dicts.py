@@ -7,6 +7,7 @@ nested `query_graph`, and every nested model's hash override.
 
 from __future__ import annotations
 
+from translator_tom.v2_0._version import SCHEMA_VERSION
 from translator_tom.v2_0.model_dicts.query import QueryDictUtil
 from translator_tom.v2_0.model_dicts.response import ResponseDictUtil
 from translator_tom.v2_0.models.analysis import Analysis
@@ -97,12 +98,16 @@ class TestQuery:
 
 class TestResponse:
     def test_workflow_list(self):
-        r = Response(message=Message(), workflow=_workflow())
+        r = Response(
+            message=Message(), schema_version=SCHEMA_VERSION, workflow=_workflow()
+        )
         assert ResponseDictUtil.workflow_list(r.to_dict()) == r.to_dict()["workflow"]
 
     def test_new(self):
         assert ResponseDictUtil.new() == Response.new().to_dict()
 
     def test_hash_parity_full_chain(self):
-        r = Response(message=_full_message(), workflow=_workflow())
+        r = Response(
+            message=_full_message(), schema_version=SCHEMA_VERSION, workflow=_workflow()
+        )
         assert ResponseDictUtil.hash(r.to_dict()) == r.hash()

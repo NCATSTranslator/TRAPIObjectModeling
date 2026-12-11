@@ -13,6 +13,7 @@ from translator_tom import (
     Result,
     SetInterpretationEnum,
 )
+from translator_tom.v2_0._version import SCHEMA_VERSION
 
 
 def test_qnode_null_properties():
@@ -470,7 +471,9 @@ def test_response():
     Test that response object is parsed properly
     """
 
-    response = Response.from_dict({"message": EXAMPLE_MESSAGE})
+    response = Response.from_dict(
+        {"message": EXAMPLE_MESSAGE, "schema_version": SCHEMA_VERSION}
+    )
     assert isinstance(response, Response)
 
 
