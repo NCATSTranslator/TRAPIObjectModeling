@@ -48,11 +48,15 @@ class Response(TOMBase):
     workflow: list[Operation] | None = None
     """List of workflow steps that were executed."""
 
-    schema_version: str | None = None
+    schema_version: str = SCHEMA_VERSION
     """Version label of the TRAPI schema used in this document."""
 
     biolink_version: str | None = None
-    """Version label of the Biolink model used in this document."""
+    """Version label of the Biolink model used in this document.
+
+    This SHOULD be provided and SHOULD match the version used by the
+    tool in producing this response.
+    """
 
     data_release_versions: Annotated[dict[str, str], Field(min_length=1)] | None = None
     """Versions of data sources used in this document."""

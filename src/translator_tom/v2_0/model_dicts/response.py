@@ -21,7 +21,7 @@ class ResponseDict(TOMBaseDict):
     description: NotRequired[str]
     logs: NotRequired[list[LogEntryDict]]
     workflow: NotRequired[list[OperationDict]]
-    schema_version: NotRequired[str]
+    schema_version: str
     biolink_version: NotRequired[str]
     data_release_versions: NotRequired[dict[str, str]]
 

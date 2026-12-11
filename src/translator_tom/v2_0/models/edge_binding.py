@@ -12,7 +12,7 @@ __all__ = ["EdgeBinding"]
 
 
 class EdgeBinding(TOMBase):
-    """An EdgeBinding object defines all relevant KnowledgeGraph Edge mappings, identified by the corresponding 'id' object key identifier of the Edge within the knowledge graph.
+    """An EdgeBinding object defines all relevant KnowledgeGraph Edge mappings, identified by the corresponding 'id' object key identifiers of the Edges within the knowledge graph.
 
     Instances of EdgeBinding may include
     extra annotation (such annotation is not yet fully standardized).
