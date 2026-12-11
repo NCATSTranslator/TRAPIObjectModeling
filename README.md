@@ -383,6 +383,7 @@ TOM provides some module-level scripts, for your convenience:
 - `tom-validate`: Run semantic validation (WIP) against a given JSON/TOM model.
 - `tom-up-version`: Upgrade a TRAPI 1.6 JSON to TRAPI 2.0.
 - `tom-diff`: Diff two JSONs of a given TOM model.
+- `tom-detect-version`: Detect the TRAPI version of a given JSON communication object.
 
 ## Design Decisions
 

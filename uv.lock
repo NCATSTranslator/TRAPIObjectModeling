@@ -2459,6 +2459,7 @@ version = "2.4.1"
 source = { editable = "." }
 dependencies = [
     { name = "bmt" },
+    { name = "casefy" },
     { name = "linkml-runtime" },
     { name = "orjson" },
     { name = "ormsgpack", version = "1.12.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
@@ -2491,6 +2492,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "bmt", specifier = ">=1.4.8" },
+    { name = "casefy", specifier = ">=1.1.0" },
     { name = "linkml-runtime", specifier = ">=1.7.0" },
     { name = "orjson", specifier = ">=3.11.3" },
     { name = "ormsgpack", specifier = ">=1.11.0" },

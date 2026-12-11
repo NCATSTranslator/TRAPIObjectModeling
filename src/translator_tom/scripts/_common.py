@@ -59,6 +59,21 @@ def exported_dict_utils(
     return utils
 
 
+def _read_bytes_or_report(path: Path) -> tuple[bytes | None, int]:
+    """Read ``path``'s bytes, reporting a missing or unreadable file to stderr.
+
+    Returns ``(raw_bytes, exit_code)`` with ``raw_bytes`` ``None`` on failure.
+    """
+    if not path.is_file():
+        print(f"error: file missing: {path}", file=sys.stderr)
+        return None, 2
+    try:
+        return path.read_bytes(), 0
+    except OSError as exc:
+        print(f"error: could not read {path}: {exc}", file=sys.stderr)
+        return None, 2
+
+
 def _resolve_and_read(
     name: str, path: Path, registry: dict[str, _Resolved]
 ) -> tuple[bytes | None, _Resolved | None, int]:
@@ -72,15 +87,28 @@ def _resolve_and_read(
         print(f"error: unknown model {name!r}. Available models:", file=sys.stderr)
         print("  " + ", ".join(sorted(registry)), file=sys.stderr)
         return None, None, 2
-    if not path.is_file():
-        print(f"error: file missing: {path}", file=sys.stderr)
-        return None, None, 2
-    try:
-        raw = path.read_bytes()
-    except OSError as exc:
-        print(f"error: could not read {path}: {exc}", file=sys.stderr)
-        return None, None, 2
+
+    raw, code = _read_bytes_or_report(path)
+    if raw is None:
+        return None, None, code
     return raw, resolved, 0
+
+
+def load_json_or_report(path: Path) -> tuple[Any | None, int]:
+    """Read and JSON-decode ``path``, printing a diagnostic on failure.
+
+    Returns ``(data, exit_code)`` with ``data`` ``None`` on failure. Used where a raw
+    dict is needed without binding to a version, e.g. version detection.
+    """
+    raw, code = _read_bytes_or_report(path)
+    if raw is None:
+        return None, code
+
+    try:
+        return orjson.loads(raw), 0
+    except orjson.JSONDecodeError as exc:
+        print(f"✗ {path} is not valid JSON: {exc}", file=sys.stderr)
+        return None, 1
 
 
 def load_parse_or_report(

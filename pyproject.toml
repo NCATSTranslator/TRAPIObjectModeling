@@ -13,6 +13,7 @@ authors = [
 ]
 dependencies = [
     "bmt>=1.4.8",
+    "casefy>=1.1.0",
     "linkml-runtime>=1.7.0",
     "orjson>=3.11.3",
     "ormsgpack>=1.11.0",
@@ -42,6 +43,7 @@ tom-parse = "translator_tom.scripts.parse:main"
 tom-validate = "translator_tom.scripts.validate:main"
 tom-up-version = "translator_tom.scripts.up_version:main"
 tom-diff = "translator_tom.scripts.diff:main"
+tom-detect-version = "translator_tom.scripts.detect_version:main"
 
 [dependency-groups]
 dev = [
