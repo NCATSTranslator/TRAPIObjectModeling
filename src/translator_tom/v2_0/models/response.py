@@ -48,7 +48,7 @@ class Response(TOMBase):
     workflow: list[Operation] | None = None
     """List of workflow steps that were executed."""
 
-    schema_version: str = SCHEMA_VERSION
+    schema_version: str
     """Version label of the TRAPI schema used in this document."""
 
     biolink_version: str | None = None
