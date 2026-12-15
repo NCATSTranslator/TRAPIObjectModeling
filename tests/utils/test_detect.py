@@ -77,49 +77,53 @@ class TestParameterPlacement:
 
     def test_parameters_on_response_is_not_2_0_exact(self):
         # a top-level `parameters` block is a Query marker, meaningless on a Response:
-        # the 1.6 edge (no KL/AT) pins 1.6; 2.0 is only compatible via extra=allow
+        # the 1.6 edge (no KL/AT) pins 1.6, and 2.0 rejects it (KL/AT are required)
         edges = {"e0": {"subject": "a", "object": "b", "predicate": "p"}}
         data = {"parameters": {}, "message": {"knowledge_graph": {"edges": edges}}}
-        assert detect_version(data, "Response") == expect(
-            V1_6, V2_0, {V2_0: "compatible", V1_6: "exact"}
-        )
+        assert detect_version(data, "Response") == expect(V1_6, None, {V1_6: "exact"})
 
 
 class TestKnowledgeGraphEdges:
     def test_knowledge_level_is_2_0(self):
+        # KL/AT edges are 2.0-only; 1.6 (extra=forbid on Edge) rejects the keys
         edges = {"e0": {"subject": "a", "object": "b", "knowledge_level": "x"}}
         data = {"message": {"knowledge_graph": {"edges": edges}}}
-        assert detect_version(data, "Response") == expect(
-            V2_0, V1_6, {V2_0: "exact", V1_6: "compatible"}
-        )
+        assert detect_version(data, "Response") == expect(V2_0, None, {V2_0: "exact"})
 
     def test_agent_type_is_2_0(self):
         edges = {"e0": {"subject": "a", "object": "b", "agent_type": "x"}}
         data = {"message": {"knowledge_graph": {"edges": edges}}}
-        assert detect_version(data, "Response") == expect(
-            V2_0, V1_6, {V2_0: "exact", V1_6: "compatible"}
-        )
+        assert detect_version(data, "Response") == expect(V2_0, None, {V2_0: "exact"})
 
     def test_edge_without_kl_at_is_1_6(self):
+        # a KL/AT-less edge pins 1.6; 2.0 requires knowledge_level/agent_type
         edges = {"e0": {"subject": "a", "object": "b", "predicate": "p"}}
         data = {"message": {"knowledge_graph": {"edges": edges}}}
-        assert detect_version(data, "Response") == expect(
-            V1_6, V2_0, {V2_0: "compatible", V1_6: "exact"}
-        )
+        assert detect_version(data, "Response") == expect(V1_6, None, {V1_6: "exact"})
 
 
 class TestResultBindings:
     def test_ids_object_is_2_0(self):
+        # an object binding pins 2.0; a 1.6 binding map holds lists, not objects
         data = {"message": {"results": [{"node_bindings": {"n0": {"ids": ["X"]}}}]}}
-        assert detect_version(data, "Response") == expect(
-            V2_0, V1_6, {V2_0: "exact", V1_6: "compatible"}
-        )
+        assert detect_version(data, "Response") == expect(V2_0, None, {V2_0: "exact"})
 
     def test_list_binding_is_1_6(self):
+        # a list binding pins 1.6; a 2.0 binding map holds single objects
         data = {"message": {"results": [{"node_bindings": {"n0": [{"id": "X"}]}}]}}
-        assert detect_version(data, "Response") == expect(
-            V1_6, V2_0, {V2_0: "compatible", V1_6: "exact"}
-        )
+        assert detect_version(data, "Response") == expect(V1_6, None, {V1_6: "exact"})
+
+    def test_list_edge_binding_in_analysis_is_1_6(self):
+        # edge_bindings on an analysis follow the same list(1.6) vs object(2.0) split
+        analysis = {"edge_bindings": {"e0": [{"id": "x"}]}}
+        data = {"message": {"results": [{"analyses": [analysis]}]}}
+        assert detect_version(data, "Response") == expect(V1_6, None, {V1_6: "exact"})
+
+    def test_object_path_binding_in_analysis_is_2_0(self):
+        # path_bindings likewise: a single object is 2.0's shape
+        analysis = {"path_bindings": {"p0": {"id": "x"}}}
+        data = {"message": {"results": [{"analyses": [analysis]}]}}
+        assert detect_version(data, "Response") == expect(V2_0, None, {V2_0: "exact"})
 
 
 class TestQueryGraphEdges:
