@@ -4,7 +4,7 @@ __all__ = ["TOMBase"]
 
 from typing import Any, ClassVar, Literal, cast, overload
 
-import orjson
+import msgspec
 import ormsgpack
 from pydantic import BaseModel, ConfigDict, JsonValue
 from typing_extensions import Self, override
@@ -71,10 +71,10 @@ class TOMBase(BaseModel):
             json: The json to parse.
             strict: When true, disallow type coercion like "123" -> 123
         """
-        # orjson.loads + model_validate beats model_validate_json by 10-30% due to TOM
+        # decode + model_validate beats model_validate_json by 10-30% due to TOM
         # complexities: extra="allow" everywhere, deep model recursion, Any fields, etc.
         # Revisit as pydantic updates
-        return cls.model_validate(orjson.loads(json), strict=strict)
+        return cls.model_validate(msgspec.json.decode(json), strict=strict)
 
     @overload
     def to_json(self) -> bytes: ...

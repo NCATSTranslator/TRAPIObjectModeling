@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-import orjson
+import msgspec
 
 from translator_tom.model_dicts import dict_up_version
 from translator_tom.scripts._common import (
@@ -70,7 +70,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"✗ {args.file} could not be up-versioned to 2.0: {exc}", file=sys.stderr)
         return 1
 
-    output = orjson.dumps(converted)
+    output = msgspec.json.encode(converted)
     if args.out is None:
         sys.stdout.buffer.write(output + b"\n")
         return 0

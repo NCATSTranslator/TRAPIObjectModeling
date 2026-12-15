@@ -10,7 +10,7 @@ from the output rather than emitted as ``null``. The bare instances from
 
 from __future__ import annotations
 
-import orjson
+import msgspec
 import pytest
 from _sweep_helpers import sweep_id, MODELS, build
 from pydantic.fields import FieldInfo
@@ -51,7 +51,7 @@ def test_none_optional_fields_absent(model: type[TOMBase]) -> None:
     """Every optional-``None`` field's key is absent from both ``to_dict()`` and ``to_json()``."""
     inst = build(model)
     as_dict = inst.to_dict()
-    as_json = orjson.loads(inst.to_json())
+    as_json = msgspec.json.decode(inst.to_json())
     for name, field in _none_optional_fields(model).items():
         key = _serialized_key(name, field)
         assert key not in as_dict, (
@@ -70,7 +70,7 @@ def test_explicit_none_excluded(model: type[TOMBase]) -> None:
     for name in fields:
         setattr(inst, name, None)
     as_dict = inst.to_dict()
-    as_json = orjson.loads(inst.to_json())
+    as_json = msgspec.json.decode(inst.to_json())
     for name, field in fields.items():
         key = _serialized_key(name, field)
         assert key not in as_dict, (

@@ -9,8 +9,7 @@ forbids them (`TOMBaseDictForbid`), mirroring the model layer.
 
 from __future__ import annotations
 
-import orjson
-import ormsgpack
+import msgspec
 import pytest
 from pydantic import TypeAdapter, ValidationError
 
@@ -32,7 +31,7 @@ class TestNoValidation:
         assert AttributeDictUtil.from_json(b'{"not_a_field": 5}') == {"not_a_field": 5}
 
     def test_from_msgpack_passes_garbage_through(self):
-        packed = ormsgpack.packb({"not_a_field": 5})
+        packed = msgspec.msgpack.encode({"not_a_field": 5})
         assert AttributeDictUtil.from_msgpack(packed) == {"not_a_field": 5}
 
     def test_from_dict_passes_garbage_through(self):
@@ -53,38 +52,38 @@ class TestFromJsonValidate:
     def test_valid_passes(self):
         attr: AttributeDict = {"attribute_type_id": "biolink:foo", "value": 1}
         assert (
-            AttributeDictUtil.from_json(orjson.dumps(attr), validate=True) == attr
+            AttributeDictUtil.from_json(msgspec.json.encode(attr), validate=True) == attr
         )
 
     def test_allow_type_preserves_extras(self):
         # LogEntry allows extras (TOMBaseDict); validation keeps the unknown key.
         entry = {"timestamp": "2024-01-01T00:00:00Z", "message": "hi", "surprise": "kept"}
-        out = LogEntryDictUtil.from_json(orjson.dumps(entry), validate=True)
+        out = LogEntryDictUtil.from_json(msgspec.json.encode(entry), validate=True)
         assert out == entry
 
     def test_forbid_type_rejects_extras(self):
         # Attribute forbids extras (TOMBaseDictForbid), matching the model.
         attr = {"attribute_type_id": "biolink:foo", "value": 1, "surprise": "no"}
         with pytest.raises(ValidationError):
-            AttributeDictUtil.from_json(orjson.dumps(attr), validate=True)
+            AttributeDictUtil.from_json(msgspec.json.encode(attr), validate=True)
 
     def test_coerces_scalar(self):
         # validate=True returns the TypeAdapter's coerced output, not the raw parse.
         constraint = {"id": "biolink:x", "operator": "==", "value": 1, "not": "true"}
         out = AttributeConstraintDictUtil.from_json(
-            orjson.dumps(constraint), validate=True
+            msgspec.json.encode(constraint), validate=True
         )
         assert out["not"] is True
 
     def test_missing_required_field_raises(self):
         with pytest.raises(ValidationError):
-            AttributeDictUtil.from_json(orjson.dumps({"value": 1}), validate=True)
+            AttributeDictUtil.from_json(msgspec.json.encode({"value": 1}), validate=True)
 
     def test_wrong_scalar_type_raises(self):
         # attribute_type_id is a CURIE (str); an int is rejected even in lax mode.
         bad = {"attribute_type_id": 123, "value": 1}
         with pytest.raises(ValidationError):
-            AttributeDictUtil.from_json(orjson.dumps(bad), validate=True)
+            AttributeDictUtil.from_json(msgspec.json.encode(bad), validate=True)
 
     def test_recursive_nested_valid_passes(self):
         good = {
@@ -92,7 +91,7 @@ class TestFromJsonValidate:
             "value": 1,
             "attributes": [{"attribute_type_id": "biolink:bar", "value": 2}],
         }
-        assert AttributeDictUtil.from_json(orjson.dumps(good), validate=True) == good
+        assert AttributeDictUtil.from_json(msgspec.json.encode(good), validate=True) == good
 
     def test_recursive_nested_invalid_raises(self):
         # Outer object is fine; the nested sub-attribute is missing its required key.
@@ -102,7 +101,7 @@ class TestFromJsonValidate:
             "attributes": [{"value": 2}],
         }
         with pytest.raises(ValidationError):
-            AttributeDictUtil.from_json(orjson.dumps(bad), validate=True)
+            AttributeDictUtil.from_json(msgspec.json.encode(bad), validate=True)
 
     def test_model_json_round_trip_parity(self):
         # A real model's JSON validates and yields exactly the model's dict form.
@@ -122,12 +121,12 @@ class TestFromJsonValidate:
 class TestFromMsgpackValidate:
     def test_valid_passes_preserving_extras(self):
         entry = {"timestamp": "2024-01-01T00:00:00Z", "message": "hi", "surprise": "kept"}
-        out = LogEntryDictUtil.from_msgpack(ormsgpack.packb(entry), validate=True)
+        out = LogEntryDictUtil.from_msgpack(msgspec.msgpack.encode(entry), validate=True)
         assert out == entry
 
     def test_invalid_raises(self):
         with pytest.raises(ValidationError):
-            AttributeDictUtil.from_msgpack(ormsgpack.packb({"value": 1}), validate=True)
+            AttributeDictUtil.from_msgpack(msgspec.msgpack.encode({"value": 1}), validate=True)
 
 
 # ============================================================================

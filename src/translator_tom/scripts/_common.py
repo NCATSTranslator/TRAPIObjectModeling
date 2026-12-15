@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, TypeVar
 
-import orjson
+import msgspec
 from pydantic import ValidationError
 
 import translator_tom
@@ -105,8 +105,8 @@ def load_json_or_report(path: Path) -> tuple[Any | None, int]:
         return None, code
 
     try:
-        return orjson.loads(raw), 0
-    except orjson.JSONDecodeError as exc:
+        return msgspec.json.decode(raw), 0
+    except msgspec.DecodeError as exc:
         print(f"✗ {path} is not valid JSON: {exc}", file=sys.stderr)
         return None, 1
 
@@ -129,7 +129,7 @@ def load_parse_or_report(
         return None, code
     try:
         instance = model.from_json(raw)
-    except orjson.JSONDecodeError as exc:
+    except msgspec.DecodeError as exc:
         print(f"✗ {path} is not valid JSON: {exc}", file=sys.stderr)
         return None, 1
     except ValidationError as exc:
@@ -158,7 +158,7 @@ def load_dict_or_report(
         return None, None, code
     try:
         data = util.from_json(raw, validate=True)
-    except orjson.JSONDecodeError as exc:
+    except msgspec.DecodeError as exc:
         print(f"✗ {path} is not valid JSON: {exc}", file=sys.stderr)
         return None, None, 1
     except ValidationError as exc:

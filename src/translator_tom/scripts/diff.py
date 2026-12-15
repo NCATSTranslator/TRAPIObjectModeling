@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-import orjson
+import msgspec
 
 from translator_tom.scripts._common import (
     DEFAULT_VERSION,
@@ -105,10 +105,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"✗ cannot diff: {exc}", file=sys.stderr)
         return 1
 
-    output = orjson.dumps(
-        [_delta_to_dict(delta) for delta in deltas],
-        option=orjson.OPT_INDENT_2,
-        default=str,
+    output = msgspec.json.format(
+        msgspec.json.encode([_delta_to_dict(delta) for delta in deltas], enc_hook=str),
+        indent=2,
     )
 
     if args.output is None:

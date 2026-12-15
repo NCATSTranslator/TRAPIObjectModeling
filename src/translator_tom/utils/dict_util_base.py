@@ -29,8 +29,7 @@ from typing import (
     overload,
 )
 
-import orjson
-import ormsgpack
+import msgspec
 from pydantic import ConfigDict, TypeAdapter, with_config
 from pydantic.fields import FieldInfo
 from pydantic_core import PydanticUndefined
@@ -234,7 +233,7 @@ class DictUtil(Generic[_TD]):
             strict: When true, disallow type coercion like "123" -> 123 if validate=True
 
         """
-        data = orjson.loads(json)
+        data = msgspec.json.decode(json)
         if validate:
             return cast("_TD", cls._adapter().validate_python(data, strict=strict))
         return cast("_TD", data)
@@ -261,7 +260,7 @@ class DictUtil(Generic[_TD]):
 
         Dicts are expected to already be in canonical form.
         """
-        json = orjson.dumps(obj)
+        json = msgspec.json.encode(obj)
         if as_str:
             return json.decode()
         return json
@@ -279,7 +278,7 @@ class DictUtil(Generic[_TD]):
             strict: When true, disallow type coercion like "123" -> 123 if validate=True
 
         """
-        data = ormsgpack.unpackb(msgpack)
+        data = msgspec.msgpack.decode(msgpack)
         if validate:
             return cast("_TD", cls._adapter().validate_python(data, strict=strict))
         return cast("_TD", data)
@@ -287,7 +286,7 @@ class DictUtil(Generic[_TD]):
     @classmethod
     def to_msgpack(cls, obj: _TD) -> bytes:
         """Serialize a dict to MessagePack."""
-        return ormsgpack.packb(obj)
+        return msgspec.msgpack.encode(obj)
 
     @classmethod
     def from_dict(

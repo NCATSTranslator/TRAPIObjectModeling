@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING, get_args
 
-import orjson
+import msgspec
 
 from translator_tom import CommunicationObject, detect_version
 from translator_tom.scripts._common import load_json_or_report
@@ -68,7 +68,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
 
     if args.json:
-        sys.stdout.buffer.write(orjson.dumps(result) + b"\n")
+        sys.stdout.buffer.write(msgspec.json.encode(result) + b"\n")
         return 0
 
     print(f"✓ Detected version for {args.file} as {args.kind}:")
