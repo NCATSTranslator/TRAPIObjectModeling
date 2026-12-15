@@ -47,17 +47,17 @@ tom-detect-version = "translator_tom.scripts.detect_version:main"
 
 [dependency-groups]
 dev = [
-    "bpython>=0.26",
-    "deptry>=0.23.1",
+    "bpython>=0.26,<1",
+    "deptry>=0.23.1,<1",
     "git-cliff>=2,<3",
-    "pre-commit>=4.3.0",
-    "pyinstrument>=5.1.1",
-    "pytest>=9.1.1",
-    "pytest-cov>=7.0.0",
-    "reasoner-pydantic>=6.0.0",
-    "ruff>=0.15.21",
-    "taskipy>=1.14.1",
-    "ty>=0.0.59",
+    "pre-commit>=4,<5",
+    "pyinstrument>=5,<6",
+    "pytest>=9,<10",
+    "pytest-cov>=7,<8",
+    "reasoner-pydantic>=6,<7",
+    "ruff>=0.15.21,<1",
+    "taskipy>=1,<2",
+    "ty>=1,<2",
 ]
 
 
